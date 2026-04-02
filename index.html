@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TQQQ 매매 시뮬레이터</title>
+<meta name="theme-color" content="#0ea860">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TQQQ Simulator">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--card2:#f0f3f8;--bdr:#e2e7ef;--t1:#1a2236;--t2:#475569;--t3:#8896a8;--grn:#0ea860;--red:#e5394b;--blu:#3b82f6;--amb:#e89c1b;--pur:#8b5cf6;--inbg:#f0f3f8;--inbdr:#d4dae4}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t1);line-height:1.4}
+.mono{font-family:'Courier New',Courier,monospace}
+.hdr{background:linear-gradient(135deg,#fff,#f0f5f0);border-bottom:1px solid var(--bdr);padding:18px 22px 14px}
+.hdr h1{font-size:26px;font-weight:800;color:var(--grn);display:inline}
+.hdr .sub{font-size:12px;color:var(--t3);margin-left:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.03em}
+.badge-red{background:#e5394b18;color:var(--red)}
+.price{font-size:32px;font-weight:800;font-family:'Courier New',monospace;margin-top:4px}
+.stats{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.stat{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:10px 14px;min-width:110px;flex:1}
+.stat-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.stat-value{font-size:18px;font-weight:700;font-family:'Courier New',monospace}
+.stat-sub{font-size:10px;margin-top:1px}
+.tabs{display:flex;gap:6px;padding:10px 22px;border-bottom:1px solid var(--bdr);background:#fff}
+.tab{padding:7px 16px;border:2px solid transparent;border-radius:20px;cursor:pointer;font-size:13px;font-weight:500;background:transparent;color:var(--t3)}
+.tab.active{border-color:var(--grn);background:#e8f8ef;color:var(--grn);font-weight:700}
+.content{padding:18px 22px;max-width:920px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:700;color:var(--t2);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.grid-item{padding:8px 10px;background:var(--card2);border-radius:6px}
+.grid-item .lbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.grid-item .val{font-size:16px;font-weight:700;font-family:'Courier New',monospace;margin-top:2px}
+input[type="text"],input[type="number"],input[type="date"],select{width:100%;padding:9px 12px;background:var(--inbg);border:1px solid var(--inbdr);border-radius:6px;color:var(--t1);font-size:14px;font-family:'Courier New',monospace;outline:none;box-sizing:border-box}
+input[type="range"]{-webkit-appearance:none;width:100%;height:6px;background:var(--bdr);border-radius:3px;outline:none;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--grn);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+label{display:block;font-size:11px;color:var(--t3);margin-bottom:3px;font-weight:600;letter-spacing:.04em}
+.btn{padding:9px 20px;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn-blue{background:var(--blu);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-grn{background:var(--grn);color:#fff}
+.btn-toggle{padding:8px 18px;border-radius:20px;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:all .15s}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.flex-center{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 10px;text-align:right;color:var(--t3);font-weight:600;font-size:10px;border-bottom:1px solid var(--bdr);text-transform:uppercase;background:var(--card2)}
+td{padding:7px 10px;text-align:right;font-family:'Courier New',monospace;border-bottom:1px solid #f0f3f8}
+th:first-child,td:first-child{text-align:left}
+tr:hover{background:#f8fafc}
+.grn{color:var(--grn)}.red{color:var(--red)}.blu{color:var(--blu)}.pur{color:var(--pur)}.t3{color:var(--t3)}
+.fw7{font-weight:700}
+.quick-btn{padding:5px 12px;border-radius:14px;border:1px solid var(--bdr);background:#fff;font-size:11px;cursor:pointer;font-weight:600;color:var(--t2)}
+.quick-btn.active{background:#e8f8ef;color:var(--grn);border-color:var(--grn)}
+.confirm-bar{background:#eff6ff;border:2px solid var(--blu);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:none}
+.footer{padding:14px 22px;border-top:1px solid var(--bdr);text-align:center;background:#fff;font-size:10px;color:var(--t3)}
+.hidden{display:none}
+.chart-wrap{position:relative;height:360px;margin-bottom:4px}
+.vol-wrap{position:relative;height:60px}
+
+.chart-svg-wrap{position:relative;height:360px;margin-bottom:4px;border:1px solid var(--bdr);border-radius:8px;background:linear-gradient(180deg,#fff,#fbfdff);overflow:hidden;touch-action:manipulation}
+.chart-svg-wrap svg,.vol-svg-wrap svg{display:block;width:100%;height:100%}
+.vol-svg-wrap{position:relative;height:60px;border:1px solid var(--bdr);border-radius:8px;background:#fff;overflow:hidden}
+.chart-note{font-size:11px;color:var(--t3);margin-top:8px}
+.chart-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--t3);margin:8px 0 10px}
+.del-btn{background:none;border:none;cursor:pointer;font-size:14px;color:var(--t3);padding:2px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><h1>TQQQ</h1><span class="sub">ProShares UltraPro QQQ · 3× Leveraged</span> <span class="badge badge-red">BEAR</span></div>
+  <div class="price" id="currentPrice"></div>
+  <div id="livePriceInfo" style="margin-top:4px;font-size:11px;color:var(--t3)"></div>
+  <div class="stats" id="headerStats"></div>
+  <div style="margin-top:8px;font-size:11px;color:var(--t3);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span id="dataStatus">데이터 불러오는 중...</span>
+    <button id="installBtn" class="quick-btn hidden" style="padding:4px 10px" type="button">앱 설치</button>
+    <button class="quick-btn" style="padding:4px 10px" onclick="refreshMarketData(true)">데이터 새로고침</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="portfolio">포트폴리오</button>
+  <button class="tab" data-tab="chart">차트 매수</button>
+  <button class="tab" data-tab="future">미래 손익</button>
+</div>
+
+<div class="content">
+  <!-- PORTFOLIO TAB -->
+  <div id="tab-portfolio">
+    <div class="card"><div class="card-title">보유 요약</div><div class="grid" id="summaryGrid"></div>
+      <div class="flex-center" style="margin-top:10px"><label style="margin-bottom:0">환율</label><input type="text" id="exchRate" value="1450" style="width:100px;padding:6px 10px;font-size:13px"><span id="krwSummary" class="t3" style="font-size:12px"></span></div>
+    </div>
+    <div class="card"><div class="card-title">매매 내역</div><div style="overflow-x:auto"><table id="tradeTable"></table></div></div>
+    <div class="card"><div class="card-title">매매 추가</div>
+      <div class="flex">
+        <div style="flex:1;min-width:120px"><label>구분</label><div style="display:flex;gap:4px"><button id="btnBuy" class="btn btn-blue" style="flex:1;padding:8px" onclick="setAddType('buy')">매수</button><button id="btnSell" class="btn" style="flex:1;padding:8px;background:var(--card2);color:var(--t3);border:2px solid var(--inbdr)" onclick="setAddType('sell')">매도</button></div></div>
+        <div style="flex:1.5;min-width:130px"><label>일자</label><input type="date" id="addDate" min="2025-04-01" max="2026-03-31"></div>
+        <div style="flex:1;min-width:100px"><label>단가 ($)</label><input type="text" id="addPrice" placeholder="0.00"></div>
+        <div style="flex:1;min-width:80px"><label>수량</label><input type="text" id="addQty" placeholder="0"></div>
+        <button class="btn btn-blue" id="addBtn" onclick="addTrade()">+ 매수 추가</button>
+      </div>
+      <div style="font-size:11px;color:var(--t3);margin-top:8px">💡 일자 선택 시 해당일 종가 자동 입력 · 차트 매수 탭에서 클릭으로도 추가 가능</div>
+      <div style="margin-top:10px"><button class="quick-btn" onclick="resetDefaultTrade()">기본값으로 재설정 (2025-10-01 / $33.4 / 2,970주)</button></div>
+    </div>
+  </div>
+
+  <!-- CHART TAB -->
+  <div id="tab-chart" class="hidden">
+    <div class="card flex-center">
+      <button class="btn-toggle" id="chartBuyToggle" onclick="toggleChartBuy()" style="background:var(--card2);color:var(--t2)">차트 클릭 매수</button>
+      <div id="chartBuyControls" class="hidden flex-center">
+        <label style="margin-bottom:0;font-size:12px;font-weight:600">수량</label>
+        <input type="text" id="chartBuyQty" value="50" style="width:70px;padding:6px 10px;font-size:13px">
+        <span style="font-size:12px" class="t3">주</span>
+        <span class="blu" style="font-size:12px;font-weight:500">← 차트에서 원하는 날짜를 클릭하세요</span>
+      </div>
+    </div>
+    <div id="confirmBar" class="confirm-bar flex-center" style="justify-content:space-between">
+      <div><span class="blu fw7" style="font-size:13px">매수 확인</span> <span id="confirmText" style="font-size:13px;margin-left:10px"></span></div>
+      <div style="display:flex;gap:6px"><button class="btn btn-blue" onclick="confirmChartBuy()">확인</button><button class="btn" style="background:var(--card2);color:var(--t2);border:1px solid var(--bdr)" onclick="cancelChartBuy()">취소</button></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--t3);margin-bottom:8px"><span class="grn">●</span> 종가 · <span class="blu">- -</span> MA20 · <span style="color:var(--amb)">- -</span> MA50 · <span class="blu fw7">●</span> 매수지점 · <span class="pur">- -</span> 평단가</div>
+      <div class="chart-wrap chart-svg-wrap" id="svgChartWrap"></div>
+      <div class="chart-info"><span id="chartRangeInfo"></span><span id="chartTapInfo"></span></div>
+      <div class="vol-wrap vol-svg-wrap" id="svgVolWrap"></div>
+    </div>
+    <div class="card flex-center">
+      <span style="font-size:13px;font-weight:600" class="t2">현재가 즉시 매수</span>
+      <span class="mono fw7" style="font-size:18px" id="instantPrice"></span>
+      <input type="text" id="instantQty" value="50" style="width:70px;padding:7px 10px;font-size:13px">
+      <span class="t3" style="font-size:12px">주</span>
+      <button class="btn btn-grn" onclick="instantBuy()">즉시 매수</button>
+      <span class="t3" style="font-size:11px" id="instantCalc"></span>
+    </div>
+  </div>
+
+  <!-- FUTURE TAB -->
+  <div id="tab-future" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:600" class="t3">예상 TQQQ 가격</span>
+        <span class="mono" style="font-size:30px;font-weight:800" id="futureDisplay"></span>
+      </div>
+      <input type="range" id="futureSlider" min="10" max="80" step="0.5">
+      <div style="display:flex;justify-content:space-between;font-size:10px;margin-top:3px" class="t3"><span>$10</span><span id="futureRef" class="t2"></span><span>$80</span></div>
+      <div id="quickBtns" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"></div>
+    </div>
+    <div class="stats" id="futureStats" style="margin-bottom:14px"></div>
+    <div class="card"><div class="card-title">시나리오별 손익</div><div style="overflow-x:auto"><table id="scenarioTable"></table></div></div>
+    <div class="card"><div class="card-title" id="tradeBreakdownTitle"></div><div style="overflow-x:auto"><table id="tradeBreakdown"></table></div></div>
+  </div>
+</div>
+
+<div class="footer">TQQQ Simulator · 최근 1년 데이터 자동 갱신 시도 · 실패 시 내장 데이터 fallback · 투자 판단은 본인 책임<br>모바일에서는 다운로드 후 파일앱 미리보기보다 Chrome/Samsung Internet에서 여는 것이 안정적입니다.<br><span id="appVersion">Build: loading...</span></div>
+
+<script>
+// DATA
+const FALLBACK_RAW=[["2025-04-01",28.14,29.29,27.62,29.11,194196400],["2025-04-02",27.9,30.39,27.85,29.76,246174800],["2025-04-03",26.03,26.73,24.88,24.98,280231400],["2025-04-04",22.84,23.23,20.37,20.4,516053400],["2025-04-07",18.25,23.25,17.38,20.48,791455200],["2025-04-08",22.54,23.24,18.42,19.31,502295400],["2025-04-09",19.25,26.52,19.23,26.12,713864000],["2025-04-10",24.17,24.5,20.64,22.91,563385400],["2025-04-11",22.68,24.36,22.16,24.12,358585800],["2025-04-14",25.77,25.84,23.87,24.63,294861400],["2025-04-15",24.81,25.43,24.42,24.72,209340200],["2025-04-16",23.25,23.84,21.43,22.49,269148800],["2025-04-17",22.88,22.98,22.02,22.42,202191600],["2025-04-21",21.53,21.67,19.98,20.78,229539400],["2025-04-22",21.58,22.83,21.4,22.37,260222800],["2025-04-23",24.45,25.24,23.65,23.86,303995400],["2025-04-24",24.2,25.96,24.1,25.89,240615400],["2025-04-25",25.84,26.85,25.56,26.74,226103200],["2025-04-28",26.82,27.13,25.64,26.72,191356800],["2025-04-29",26.34,27.39,26.23,27.24,169808000],["2025-04-30",25.8,27.52,24.99,27.25,268446600],["2025-05-01",28.58,29.24,28.12,28.19,205481600],["2025-05-02",29.12,29.89,28.81,29.51,195097800],["2025-05-05",28.75,29.54,28.65,29.0,138579000],["2025-05-06",27.84,28.82,27.59,28.17,165885800],["2025-05-07",28.28,28.93,27.35,28.5,207867200],["2025-05-08",29.39,30.14,28.63,29.35,197621600],["2025-05-09",29.69,29.93,28.96,29.28,146818800],["2025-05-12",32.7,32.85,31.7,32.83,202490000],["2025-05-13",33.1,34.69,32.95,34.33,170595400],["2025-05-14",34.56,35.06,34.36,34.94,161184800],["2025-05-15",34.5,35.6,34.23,35.04,161694800],["2025-05-16",35.31,35.51,34.58,35.48,127627200],["2025-05-19",34.0,35.68,33.98,35.57,143794200],["2025-05-20",35.04,35.34,34.46,35.2,134069400],["2025-05-21",34.38,35.75,33.36,33.73,219255200],["2025-05-22",33.84,34.63,33.58,33.91,173542000],["2025-05-23",32.32,33.44,32.2,32.93,214220800],["2025-05-27",34.26,35.33,33.96,35.22,130539600],["2025-05-28",35.42,35.72,34.65,34.77,132542600],["2025-05-29",36.25,36.28,34.42,34.94,193248800],["2025-05-30",34.82,35.05,33.29,34.76,187118200],["2025-06-02",34.36,35.61,34.11,35.56,137925400],["2025-06-03",35.63,36.68,35.45,36.39,128728400],["2025-06-04",36.53,36.9,36.1,36.68,128889000],["2025-06-05",36.97,37.56,35.4,35.82,198008800],["2025-06-06",36.88,37.24,36.51,36.85,131215400],["2025-06-09",36.9,37.36,36.66,37.01,100363800],["2025-06-10",37.1,37.88,36.62,37.73,122693000],["2025-06-11",38.03,38.27,36.85,37.34,181652000],["2025-06-12",37.04,37.8,37.0,37.58,126110000],["2025-06-13",36.3,37.19,35.88,36.16,210666200],["2025-06-16",36.85,37.86,36.85,37.64,116668600],["2025-06-17",37.08,37.43,36.29,36.52,135418200],["2025-06-18",36.7,37.22,36.17,36.47,142661400],["2025-06-20",37.12,37.4,35.61,35.97,163355000],["2025-06-23",36.11,37.2,35.46,37.09,167572800],["2025-06-24",38.19,38.98,38.06,38.78,113191600],["2025-06-25",39.28,39.54,38.7,39.08,101438200],["2025-06-26",39.54,40.26,39.15,40.15,100144200],["2025-06-27",40.35,40.95,39.76,40.54,146023600],["2025-06-30",41.23,41.57,40.74,41.33,113721400],["2025-07-01",40.89,41.1,39.74,40.28,140390000],["2025-07-02",40.06,41.12,40.05,41.08,100285000],["2025-07-03",41.57,42.47,41.57,42.23,83484600],["2025-07-07",41.63,41.81,40.73,41.29,139674800],["2025-07-08",41.57,41.72,41.06,41.34,115515400],["2025-07-09",41.81,42.52,41.5,42.2,117976200],["2025-07-10",42.34,42.43,41.4,42.0,110317800],["2025-07-11",41.49,42.05,41.2,41.69,106937600],["2025-07-14",41.64,42.29,41.1,42.13,97311400],["2025-07-15",43.04,43.15,42.22,42.24,123257600],["2025-07-16",42.35,42.5,41.05,42.36,166357600],["2025-07-17",42.51,43.48,42.32,43.34,97330800],["2025-07-18",43.64,43.69,42.92,43.19,98496200],["2025-07-21",43.39,44.3,43.38,43.85,87720400],["2025-07-22",43.88,43.9,42.56,43.17,108345200],["2025-07-23",43.41,43.76,42.77,43.74,118025200],["2025-07-24",44.04,44.29,43.62,44.03,90378200],["2025-07-25",43.97,44.6,43.81,44.27,79003200],["2025-07-28",44.61,44.91,44.4,44.71,95592000],["2025-07-29",45.31,45.62,44.3,44.5,116251200],["2025-07-30",44.68,45.25,43.95,44.66,145527600],["2025-07-31",46.16,46.18,43.65,43.92,178874600],["2025-08-01",42.45,42.48,40.76,41.29,219781200],["2025-08-04",42.43,43.6,42.4,43.55,108586000],["2025-08-05",43.84,44.12,42.53,42.64,152088400],["2025-08-06",42.84,44.35,42.73,44.24,128995200],["2025-08-07",45.26,45.64,43.73,44.68,169239200],["2025-08-08",44.93,45.95,44.86,45.89,104522600],["2025-08-11",45.92,46.43,45.17,45.48,94617000],["2025-08-12",46.02,47.25,45.38,47.16,119469600],["2025-08-13",47.83,47.96,46.89,47.23,96058600],["2025-08-14",46.72,47.6,46.63,47.1,106385800],["2025-08-15",47.04,47.06,46.02,46.44,96167400],["2025-08-18",46.21,46.54,45.92,46.38,73371400],["2025-08-19",46.19,46.24,44.23,44.48,111118600],["2025-08-20",44.23,44.26,42.01,43.67,164404200],["2025-08-21",43.29,43.79,42.52,43.06,119920000],["2025-08-22",43.33,45.47,43.01,45.0,132726400],["2025-08-25",44.62,45.3,44.33,44.61,80452600],["2025-08-26",44.47,45.2,44.24,45.13,84374600],["2025-08-27",44.88,45.53,44.58,45.33,90055200],["2025-08-28",45.45,46.36,45.07,46.16,90658000],["2025-08-29",45.52,45.6,44.06,44.49,121887000],["2025-09-02",42.38,43.44,41.95,43.36,166668000],["2025-09-03",44.18,44.75,43.61,44.37,119929800],["2025-09-04",44.51,45.64,44.13,45.57,101759600],["2025-09-05",46.77,46.92,44.66,45.72,172625800],["2025-09-08",46.26,46.85,46.13,46.37,101696800],["2025-09-09",46.56,46.86,45.93,46.75,94620800],["2025-09-10",47.53,47.53,46.28,46.8,120818800],["2025-09-11",47.4,47.79,47.01,47.59,91247200],["2025-09-12",47.78,48.48,47.57,48.18,92235200],["2025-09-15",48.62,49.43,48.58,49.41,78114400],["2025-09-16",49.63,49.7,49.1,49.27,77137200],["2025-09-17",49.24,49.39,47.56,48.96,147697200],["2025-09-18",50.17,50.97,49.69,50.28,123401600],["2025-09-19",50.73,51.43,50.36,51.28,84365400],["2025-09-22",51.0,52.32,51.0,52.14,81054600],["2025-09-23",52.18,52.23,50.78,51.09,99930600],["2025-09-24",51.44,51.51,49.83,50.54,101055600],["2025-09-25",49.54,50.27,48.59,49.86,122820600],["2025-09-26",50.04,50.53,49.21,50.46,124097400],["2025-09-29",51.23,51.97,50.81,51.14,92393200],["2025-09-30",51.04,51.62,50.45,51.53,92323800],["2025-10-01",50.7,52.4,50.49,52.26,93996400],["2025-10-02",53.23,53.25,52.16,52.9,89158600],["2025-10-03",53.05,53.26,51.71,52.18,103096400],["2025-10-06",53.53,53.77,52.89,53.35,82476800],["2025-10-07",53.68,53.86,52.09,52.49,100185800],["2025-10-08",52.69,54.35,52.66,54.27,86931000],["2025-10-09",54.27,54.31,53.21,54.05,87956200],["2025-10-10",54.19,54.65,48.26,48.38,238009400],["2025-10-13",50.87,51.67,50.26,51.45,114511200],["2025-10-14",49.7,51.6,48.38,50.4,147230000],["2025-10-15",51.9,52.59,49.86,51.43,127069400],["2025-10-16",52.17,52.99,49.71,50.86,159344000],["2025-10-17",50.3,52.22,49.9,51.83,142274000],["2025-10-20",52.64,54.09,52.61,53.77,79928800],["2025-10-21",53.78,54.07,53.16,53.71,79811400],["2025-10-22",53.55,53.7,50.63,52.13,134380800],["2025-10-23",51.97,53.64,51.87,53.44,91245000],["2025-10-24",54.82,55.45,54.59,55.1,84387600],["2025-10-27",57.08,58.16,56.95,58.03,77489400],["2025-10-28",58.64,59.85,58.34,59.35,92239400],["2025-10-29",60.09,60.49,58.58,60.11,133060800],["2025-10-30",59.1,59.48,57.33,57.36,127234200],["2025-10-31",59.55,59.55,57.5,58.17,122666800],["2025-11-03",59.81,60.02,58.35,58.97,83598000],["2025-11-04",56.5,57.52,55.14,55.36,124762800],["2025-11-05",55.16,57.32,54.79,56.44,109730000],["2025-11-06",56.0,56.07,52.89,53.27,156461400],["2025-11-07",52.34,52.75,49.82,52.72,183589400],["2025-11-10",55.04,56.44,54.53,56.17,119878800],["2025-11-11",55.46,56.03,54.62,55.71,102665600],["2025-11-12",56.58,56.59,54.69,55.6,125708400],["2025-11-13",54.61,54.76,51.53,52.16,201264400],["2025-11-14",49.83,53.37,49.23,52.2,222397600],["2025-11-17",51.54,53.14,49.89,50.86,186327000],["2025-11-18",49.82,50.51,47.75,49.02,267348000],["2025-11-19",49.17,51.41,48.56,49.86,184263600],["2025-11-20",52.78,53.37,46.08,46.3,178246300],["2025-11-21",46.7,48.94,45.09,47.33,179618600],["2025-11-24",48.54,51.28,48.51,50.92,93894200],["2025-11-25",50.48,52.19,48.92,51.84,101851900],["2025-11-26",52.74,53.69,52.2,53.2,75598100],["2025-11-28",53.65,54.43,53.46,54.36,34381600],["2025-12-01",52.94,54.47,52.65,53.88,66359600],["2025-12-02",54.45,55.58,53.97,55.12,79504400],["2025-12-03",54.48,55.7,54.06,55.51,69844900],["2025-12-04",55.86,55.87,54.43,55.33,63958000],["2025-12-05",55.68,56.9,55.5,55.97,73206000],["2025-12-08",56.39,56.86,54.94,55.62,69700000],["2025-12-09",55.27,56.04,54.91,55.83,48736000],["2025-12-10",55.47,56.91,54.71,56.47,100261100],["2025-12-11",55.45,55.98,53.81,55.93,99683900],["2025-12-12",54.93,55.34,52.06,52.65,138448500],["2025-12-15",53.89,53.89,51.55,51.85,98696300],["2025-12-16",51.26,52.6,50.94,52.16,105953700],["2025-12-17",52.48,52.63,49.21,49.24,125606200],["2025-12-18",51.5,52.29,50.82,51.34,109222100],["2025-12-19",52.03,53.47,52.02,53.35,72957800],["2025-12-22",54.63,54.71,53.71,54.08,64783100],["2025-12-23",53.8,54.89,53.69,54.83,48197100],["2025-12-24",54.78,55.36,54.69,55.27,25855000],["2025-12-26",55.43,55.66,55.02,55.22,37244200],["2025-12-29",54.2,54.9,53.83,54.4,50635300],["2025-12-30",54.11,54.73,53.95,54.01,38976800],["2025-12-31",54.04,54.11,52.55,52.63,57199400],["2026-01-02",54.08,54.79,51.52,52.26,107226600],["2026-01-05",53.86,54.24,53.2,53.51,77968000],["2026-01-06",53.83,55.08,53.65,54.92,68915800],["2026-01-07",54.8,56.1,54.68,55.08,65588300],["2026-01-08",54.78,54.89,53.41,54.1,83760300],["2026-01-09",54.3,56.01,53.7,55.67,78706300],["2026-01-12",54.51,56.25,54.49,55.8,59673900],["2026-01-13",55.82,56.41,54.87,55.51,88611000],["2026-01-14",54.46,54.79,52.41,53.74,117421500],["2026-01-15",55.56,55.74,54.04,54.29,90483000],["2026-01-16",55.23,55.37,53.49,54.05,75855900],["2026-01-20",51.31,52.47,50.4,50.65,129209100],["2026-01-21",50.99,53.71,50.59,52.64,150230100],["2026-01-22",54.23,54.24,53.06,53.81,90992300],["2026-01-23",53.5,54.98,53.23,54.29,78066100],["2026-01-26",54.38,55.54,54.12,54.99,58084300],["2026-01-27",55.89,56.71,55.47,56.45,51981200],["2026-01-28",57.6,57.91,56.64,56.97,76172100],["2026-01-29",56.86,57.12,52.97,55.95,122642300],["2026-01-30",54.93,55.62,53.23,53.91,110170700],["2026-02-02",53.07,55.62,53.06,55.01,74665800],["2026-02-03",55.55,55.67,51.0,52.43,129992200],["2026-02-04",52.05,52.06,48.35,49.68,142536200],["2026-02-05",48.31,49.45,46.98,47.56,158712900],["2026-02-06",48.26,50.93,47.92,50.51,117934600],["2026-02-09",49.98,52.18,49.36,51.65,71272700],["2026-02-10",51.88,52.31,50.81,50.94,70660900],["2026-02-11",52.12,52.41,49.96,51.32,92393800],["2026-02-12",51.71,51.98,47.91,48.18,131150000],["2026-02-13",48.07,49.51,47.1,48.39,123216600],["2026-02-17",47.56,48.9,46.34,48.27,117089700],["2026-02-18",48.45,50.28,48.12,49.31,81370800],["2026-02-19",48.59,49.32,48.08,48.75,83447500],["2026-02-20",47.88,50.37,47.68,49.98,118813800],["2026-02-23",49.45,49.8,47.58,48.16,91951800],["2026-02-24",48.37,49.96,47.74,49.7,71023300],["2026-02-25",50.47,51.87,50.45,51.78,54217200],["2026-02-26",51.54,51.55,48.63,49.97,105583800],["2026-02-27",48.37,49.69,48.18,49.44,93802200],["2026-03-02",47.38,50.07,47.15,49.62,108545900],["2026-03-03",46.73,48.59,45.64,48.02,163365500],["2026-03-04",48.61,50.71,48.44,50.18,99738400],["2026-03-05",49.36,50.68,48.09,49.72,129713200],["2026-03-06",47.58,48.97,47.1,47.46,141012200],["2026-03-09",46.11,49.69,45.42,49.31,159005500],["2026-03-10",49.33,50.66,48.75,49.32,115057200],["2026-03-11",49.6,50.44,48.65,49.27,91104300],["2026-03-12",48.07,48.41,46.67,46.75,130823900],["2026-03-13",47.27,48.17,45.59,45.85,141952500],["2026-03-16",47.29,48.19,47.1,47.38,81421500],["2026-03-17",48.04,48.68,47.73,48.08,74570100],["2026-03-18",47.64,48.03,45.97,46.02,105059300],["2026-03-19",44.8,46.24,44.23,45.61,138384900],["2026-03-20",45.11,45.14,42.23,43.01,137952500],["2026-03-23",45.04,46.07,44.06,44.5,139354300],["2026-03-24",43.77,44.48,43.12,43.55,105505200],["2026-03-25",44.7,45.22,43.95,44.39,79294400],["2026-03-26",43.23,43.68,41.15,41.23,117558900],["2026-03-27",40.56,40.59,38.56,38.78,124795700],["2026-03-30",39.75,39.91,37.32,37.89,111446500],["2026-03-31",39.09,42.0,39.07,41.68,147219600]];
+let RAW=JSON.parse(JSON.stringify(FALLBACK_RAW));
+let DATA=[];
+let CUR=0, PREV=0, ATH=0, ATL=0;
+let LIVE_CUR=null, LIVE_PREV=null, LIVE_DATE='', LIVE_SOURCE='미연결', LIVE_NOTE='종가 기준', LIVE_UPDATED_AT='';
+let MARKET_DATA_SOURCE='내장 데이터';
+let MARKET_DATA_NOTE='';
+let MARKET_DATA_UPDATED_AT='';
+
+const f=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fK=n=>{if(!n&&n!==0)return'-';const a=Math.abs(n);if(a>=1e8)return(n/1e8).toFixed(1)+'억';if(a>=1e4)return(n/1e4).toFixed(0)+'만';return Math.round(n).toLocaleString()};
+const pcl=v=>v>0?'grn':v<0?'red':'t3';
+const pcc=v=>v>0?'#0ea860':v<0?'#e5394b':'#8896a8';
+const APP_VERSION='2026-04-02 pwa-vercel-proxy-v1';
+const STORAGE_KEY='tqqq-simulator-pwa-state-v1';
+let deferredInstallPrompt=null;
+let quoteRefreshTimer=null;
+let dailyRefreshTimer=null;
+
+function hasLiveQuote(){return Number.isFinite(LIVE_CUR) && LIVE_CUR>0}
+function currentPx(){return hasLiveQuote()?LIVE_CUR:CUR}
+function prevBasisPx(){return Number.isFinite(LIVE_PREV) && LIVE_PREV>0 ? LIVE_PREV : PREV}
+function currentTradeDate(){return LIVE_DATE || (DATA.length?DATA[DATA.length-1].date:'')}
+function setLiveQuote(quote=null, source='미연결', note=''){
+  if(quote && Number.isFinite(Number(quote.price)) && Number(quote.price)>0){
+    LIVE_CUR=Number(quote.price);
+    LIVE_PREV=Number.isFinite(Number(quote.prevClose)) ? Number(quote.prevClose) : PREV;
+    LIVE_DATE=quote.date || (DATA.length?DATA[DATA.length-1].date:'');
+    LIVE_SOURCE=source;
+    LIVE_NOTE=note || quote.note || '';
+    LIVE_UPDATED_AT=quote.asOf || new Date().toLocaleString('ko-KR');
+  }else{
+    LIVE_CUR=null;
+    LIVE_PREV=null;
+    LIVE_DATE='';
+    LIVE_SOURCE='미연결';
+    LIVE_NOTE=note || '종가 기준';
+    LIVE_UPDATED_AT='';
+  }
+}
+function parseLooseJson(text){
+  if(typeof text !== 'string') return text;
+  try{return JSON.parse(text)}catch(_err){}
+  const s=text.indexOf('{'), e=text.lastIndexOf('}');
+  if(s>=0 && e>s) return JSON.parse(text.slice(s,e+1));
+  throw new Error('JSON parse failed');
+}
+
+function mapRawToData(raw){
+  return raw.map(([d,o,h,l,c,v])=>({
+    date:String(d),
+    open:Number(o),
+    high:Number(h),
+    low:Number(l),
+    close:Number(c),
+    vol:Number(v||0)
+  })).filter(d=>d.date && [d.open,d.high,d.low,d.close].every(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function normalizeRecentYear(raw){
+  const mapped=mapRawToData(raw);
+  if(!mapped.length)return mapRawToData(FALLBACK_RAW).map(d=>[d.date,d.open,d.high,d.low,d.close,d.vol]);
+  const cutoff=new Date();
+  cutoff.setDate(cutoff.getDate()-370);
+  const cutoffStr=cutoff.toISOString().slice(0,10);
+  let filtered=mapped.filter(d=>d.date>=cutoffStr);
+  if(filtered.length<180) filtered=mapped.slice(-260);
+  return filtered.map(d=>[d.date,d.open,d.high,d.low,d.close,d.vol]);
+}
+function setMarketData(raw, source='내장 데이터', note=''){
+  RAW=normalizeRecentYear(raw);
+  DATA=mapRawToData(RAW);
+  if(!DATA.length){
+    RAW=JSON.parse(JSON.stringify(FALLBACK_RAW));
+    DATA=mapRawToData(RAW);
+    source='내장 데이터';
+    note='데이터가 비어 있어 내장 데이터 사용';
+  }
+  CUR=DATA[DATA.length-1].close;
+  PREV=DATA[Math.max(0,DATA.length-2)].close;
+  ATH=Math.max(...DATA.map(d=>d.high));
+  ATL=Math.min(...DATA.map(d=>d.low));
+  MARKET_DATA_SOURCE=source;
+  MARKET_DATA_NOTE=note||'';
+  MARKET_DATA_UPDATED_AT=new Date().toLocaleString('ko-KR');
+  if(!hasLiveQuote() || !LIVE_DATE) LIVE_DATE=DATA[DATA.length-1].date;
+  syncDateInputBounds();
+}
+function updateDataStatus(extra=''){
+  const el=document.getElementById('dataStatus');
+  if(!el) return;
+  const range = DATA.length ? `${DATA[0].date} ~ ${DATA[DATA.length-1].date}` : '-';
+  const parts=[`일봉: ${MARKET_DATA_SOURCE}`, `장중가: ${hasLiveQuote()?LIVE_SOURCE:'미연결 → 종가 기준'}`, `범위: ${range}`];
+  if(MARKET_DATA_NOTE) parts.push(MARKET_DATA_NOTE);
+  if(LIVE_NOTE) parts.push(LIVE_NOTE);
+  if(extra) parts.push(extra);
+  const ln=localOpenNote();
+  if(ln) parts.push(ln);
+  parts.push('빌드: '+APP_VERSION);
+  el.textContent=parts.join(' · ');
+}
+function syncDateInputBounds(){
+  const el=document.getElementById('addDate');
+  if(!el||!DATA.length) return;
+  el.min=DATA[0].date;
+  el.max=DATA[DATA.length-1].date;
+}
+
+function isLocalOpen(){
+  const proto=(location.protocol||'').toLowerCase();
+  return proto==='file:' || location.href.startsWith('content://');
+}
+function localOpenNote(){
+  return isLocalOpen() ? '설치형 PWA는 HTTPS 배포 주소에서 여는 것이 가장 안정적입니다' : '';
+}
+
+function saveUserState(){
+  try{
+    const payload={
+      trades,
+      nextId,
+      exchangeRate: document.getElementById('exchRate')?.value || '1450',
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }catch(err){
+    console.warn('State save failed:', err);
+  }
+}
+function loadUserState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const saved=JSON.parse(raw);
+    if(Array.isArray(saved.trades) && saved.trades.length){
+      trades=saved.trades.map(t=>({
+        id:Number(t.id),
+        date:String(t.date),
+        price:Number(t.price),
+        qty:Number(t.qty),
+        type:t.type==='sell'?'sell':'buy'
+      })).filter(t=>t.date && Number.isFinite(t.price) && Number.isFinite(t.qty) && t.qty>0);
+      nextId=Math.max(1,...trades.map(t=>t.id||1))+1;
+    }
+    if(saved.exchangeRate && document.getElementById('exchRate')){
+      document.getElementById('exchRate').value=String(saved.exchangeRate);
+    }
+  }catch(err){
+    console.warn('State load failed:', err);
+  }
+}
+function updateInstallUi(){
+  const btn=document.getElementById('installBtn');
+  if(!btn) return;
+  btn.classList.toggle('hidden', !deferredInstallPrompt);
+}
+function setupPwa(){
+  const buildEl=document.getElementById('buildVersion');
+  if(buildEl) buildEl.textContent='build '+APP_VERSION;
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('SW registration failed:', err));
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (event)=>{
+    event.preventDefault();
+    deferredInstallPrompt=event;
+    updateInstallUi();
+  });
+
+  window.addEventListener('appinstalled', ()=>{
+    deferredInstallPrompt=null;
+    updateInstallUi();
+  });
+
+  const installBtn=document.getElementById('installBtn');
+  if(installBtn){
+    installBtn.addEventListener('click', async ()=>{
+      if(!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try{ await deferredInstallPrompt.userChoice; }catch(_err){}
+      deferredInstallPrompt=null;
+      updateInstallUi();
+    });
+  }
+}
+function setQuoteRefresh(enabled){
+  if(quoteRefreshTimer){ clearInterval(quoteRefreshTimer); quoteRefreshTimer=null; }
+  if(!enabled) return;
+  quoteRefreshTimer=setInterval(()=>{
+    if(document.hidden) return;
+    refreshQuoteOnly(false);
+  }, 60000);
+}
+function setDailyRefresh(enabled){
+  if(dailyRefreshTimer){ clearInterval(dailyRefreshTimer); dailyRefreshTimer=null; }
+  if(!enabled) return;
+  dailyRefreshTimer=setInterval(()=>{
+    if(document.hidden) return;
+    refreshHistoryOnly(false);
+  }, 6*60*60*1000);
+}
+
+function parseStooqCsv(text){
+  const lines=String(text||'').trim().split(/\r?\n/).filter(Boolean);
+  if(lines.length<3) throw new Error('CSV rows too short');
+  const header=lines[0].toLowerCase();
+  if(!header.includes('date')||!header.includes('close')) throw new Error('Unexpected CSV header');
+  const rows=[];
+  for(const line of lines.slice(1)){
+    const parts=line.split(',');
+    if(parts.length<6) continue;
+    const [date,open,high,low,close,volume]=parts;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const vals=[open,high,low,close].map(Number);
+    if(vals.some(v=>!Number.isFinite(v))) continue;
+    rows.push([date, Number(open), Number(high), Number(low), Number(close), Number(volume||0)]);
+  }
+  if(rows.length<30) throw new Error('Parsed rows too short');
+  return rows;
+}
+function parseYahooChartJson(text){
+  const obj=typeof text==='string'?JSON.parse(text):text;
+  const result=obj?.chart?.result?.[0];
+  const ts=result?.timestamp||[];
+  const q=result?.indicators?.quote?.[0]||{};
+  if(!ts.length||!q.close?.length) throw new Error('Yahoo chart payload invalid');
+  const rows=[];
+  for(let i=0;i<ts.length;i++){
+    const dt=new Date(ts[i]*1000);
+    const date=dt.toISOString().slice(0,10);
+    const open=Number(q.open?.[i]);
+    const high=Number(q.high?.[i]);
+    const low=Number(q.low?.[i]);
+    const close=Number(q.close?.[i]);
+    const vol=Number(q.volume?.[i]||0);
+    if([open,high,low,close].some(v=>!Number.isFinite(v))) continue;
+    rows.push([date,open,high,low,close,vol]);
+  }
+  if(rows.length<30) throw new Error('Yahoo rows too short');
+  return rows;
+}
+function parseYahooQuote(text){
+  const obj=parseLooseJson(text);
+  const q=obj?.quoteResponse?.result?.[0];
+  if(!q) throw new Error('Yahoo quote payload invalid');
+  const marketState=String(q.marketState||'').toUpperCase();
+  let price=Number(q.regularMarketPrice);
+  let session='정규장';
+  if(marketState.includes('PRE') && Number.isFinite(Number(q.preMarketPrice))){
+    price=Number(q.preMarketPrice);
+    session='프리마켓';
+  }else if(marketState.includes('POST') && Number.isFinite(Number(q.postMarketPrice))){
+    price=Number(q.postMarketPrice);
+    session='애프터마켓';
+  }else if(!Number.isFinite(price)){
+    if(Number.isFinite(Number(q.postMarketPrice))){
+      price=Number(q.postMarketPrice);
+      session='애프터마켓';
+    }else if(Number.isFinite(Number(q.preMarketPrice))){
+      price=Number(q.preMarketPrice);
+      session='프리마켓';
+    }
+  }
+  if(!Number.isFinite(price)) throw new Error('Yahoo live price invalid');
+  const prevClose=Number(q.regularMarketPreviousClose);
+  const ts=Number(q.regularMarketTime || q.postMarketTime || q.preMarketTime || 0);
+  const dt=ts?new Date(ts*1000):null;
+  return {
+    price,
+    prevClose:Number.isFinite(prevClose)?prevClose:PREV,
+    date:dt?dt.toISOString().slice(0,10):(DATA.length?DATA[DATA.length-1].date:''),
+    asOf:dt?dt.toLocaleString('ko-KR'):'',
+    note:`${session} 시세 반영`
+  };
+}
+function parseStooqQuote(text){
+  const lines=String(text||'').trim().split(/\r?\n/).filter(Boolean);
+  if(lines.length<2) throw new Error('Stooq quote rows too short');
+  const header=lines[0].split(',').map(s=>s.trim().toLowerCase());
+  const row=lines[1].split(',');
+  const pick=(name)=>{ const idx=header.indexOf(name); return idx>=0 ? row[idx] : ''; };
+  const close=Number(pick('close'));
+  if(!Number.isFinite(close)) throw new Error('Stooq close invalid');
+  const date=pick('date') || (DATA.length?DATA[DATA.length-1].date:'');
+  const time=pick('time') || '';
+  return {
+    price:close,
+    prevClose:Number.isFinite(PREV)?PREV:null,
+    date,
+    asOf:[date,time].filter(Boolean).join(' '),
+    note:'장중/최근 시세 반영'
+  };
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs=12000){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(), timeoutMs);
+  try{
+    const res=await fetch(url,{signal:controller.signal,cache:'no-store'});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }finally{
+    clearTimeout(timer);
+  }
+}
+async function loadLatestMarketData(){
+  const payload=await fetchJsonWithTimeout(`/api/history?symbol=TQQQ&range=1y`, 12000);
+  if(!payload?.ok || !Array.isArray(payload.rows) || !payload.rows.length) throw new Error(payload?.note || '일봉 데이터 연결 실패');
+  return {rows: payload.rows, source: payload.source || 'Proxy daily history', note: payload.note || ''};
+}
+async function loadLiveQuoteData(){
+  const payload=await fetchJsonWithTimeout(`/api/quote?symbol=TQQQ`, 9000);
+  if(!payload?.ok || !Number.isFinite(Number(payload.price)) || Number(payload.price)<=0) throw new Error(payload?.note || '장중가 연결 실패');
+  return {
+    quote: {
+      price:Number(payload.price),
+      prevClose:Number.isFinite(Number(payload.prevClose)) ? Number(payload.prevClose) : PREV,
+      date: payload.date || (DATA.length ? DATA[DATA.length-1].date : ''),
+      asOf: payload.asOf || payload.updatedAt || '',
+      note: payload.note || '장중가 반영'
+    },
+    source: payload.source || 'Proxy live quote'
+  };
+}
+async function refreshHistoryOnly(showToast=false){
+  try{
+    const daily=await loadLatestMarketData();
+    setMarketData(daily.rows, daily.source, daily.note || '차트는 최근 1년 일봉 유지');
+    document.getElementById('futureSlider').value=currentPx();
+    render();
+    updateDataStatus(showToast ? '일봉 새로고침 완료' : '');
+  }catch(err){
+    console.warn('Daily history refresh failed:', err);
+    setMarketData(FALLBACK_RAW, '내장 데이터', '프록시 일봉 fetch 실패 → 내장 데이터 fallback');
+    render();
+    updateDataStatus('일봉 fallback');
+  }
+}
+async function refreshQuoteOnly(showToast=false){
+  try{
+    const live=await loadLiveQuoteData();
+    setLiveQuote(live.quote, live.source, live.quote?.note || '장중가 반영');
+    render();
+    updateDataStatus(showToast ? '장중가 새로고침 완료' : '');
+  }catch(err){
+    console.warn('Live quote refresh failed:', err);
+    setLiveQuote(null, '미연결', '장중가 fetch 실패 → 종가 기준 유지');
+    render();
+    updateDataStatus('장중가 미연결');
+  }
+}
+async function refreshMarketData(showToast=false){
+  updateDataStatus('프록시 통해 최신 데이터 확인 중...');
+  const [dailyRes, liveRes] = await Promise.allSettled([loadLatestMarketData(), loadLiveQuoteData()]);
+
+  if(dailyRes.status==='fulfilled'){
+    setMarketData(dailyRes.value.rows, dailyRes.value.source, dailyRes.value.note || '차트는 최근 1년 일봉 유지');
+  }else{
+    setMarketData(FALLBACK_RAW, '내장 데이터', '프록시 일봉 fetch 실패 → 내장 데이터 fallback');
+    console.warn('Daily market data refresh failed:', dailyRes.reason);
+  }
+
+  if(liveRes.status==='fulfilled'){
+    setLiveQuote(liveRes.value.quote, liveRes.value.source, liveRes.value.quote?.note || '장중가 반영');
+  }else{
+    setLiveQuote(null, '미연결', '장중가 fetch 실패 → 종가 기준 유지');
+    console.warn('Live quote refresh failed:', liveRes.reason);
+  }
+
+  refreshQuickButtons();
+  document.getElementById('futureSlider').value=currentPx();
+  render();
+
+  const notes=[];
+  if(dailyRes.status!=='fulfilled') notes.push('일봉 fallback');
+  if(liveRes.status!=='fulfilled') notes.push('장중가 미연결');
+  if(showToast) notes.push('새로고침 완료');
+  updateDataStatus(notes.join(' · '));
+}
+
+
+// STATE
+let trades=[{id:1,date:'2025-10-01',price:33.4,qty:2970,type:'buy'}];
+let nextId=2, addType='buy', chartBuyMode=false, pendingBuy=null;
+
+function getRate(){return parseFloat(document.getElementById('exchRate').value)||1450}
+function getPortfolio(){
+  const buys=trades.filter(t=>t.type==='buy'),sells=trades.filter(t=>t.type==='sell');
+  const nq=buys.reduce((s,t)=>s+t.qty,0)-sells.reduce((s,t)=>s+t.qty,0);
+  const tc=buys.reduce((s,t)=>s+t.price*t.qty,0)-sells.reduce((s,t)=>s+t.price*t.qty,0);
+  const cp=currentPx();
+  const avg=nq>0?tc/nq:0,mv=nq*cp,pnl=mv-tc,pp=tc>0?(pnl/tc)*100:0,r=getRate();
+  return{nq,tc,avg,mv,pnl,pp,r,pnlK:pnl*r,tcK:tc*r};
+}
+function getMA(i,w){if(i<w-1)return null;let s=0;for(let j=i-w+1;j<=i;j++)s+=DATA[j].close;return s/w}
+
+// RENDER
+function render(){
+  const p=getPortfolio(),r=p.r,cp=currentPx(),pb=prevBasisPx(),chg=cp-pb,chgP=pb?((cp/pb-1)*100):0;
+  // Header
+  document.getElementById('currentPrice').innerHTML=`$${f(cp)} <span style="font-size:14px;color:${pcc(chg)}">${chg>=0?'+':''}${f(chg)} (${f(chgP)}%)</span>`;
+  document.getElementById('livePriceInfo').textContent = hasLiveQuote() ? `장중가 반영 · ${LIVE_NOTE}${LIVE_UPDATED_AT ? ' · '+LIVE_UPDATED_AT : ''}` : '장중가 미연결 · 최근 종가 기준';
+  document.getElementById('headerStats').innerHTML=
+    `<div class="stat"><div class="stat-label">ATH</div><div class="stat-value">$${f(ATH)}</div><div class="stat-sub ${pcl((cp/ATH-1))}">${f((cp/ATH-1)*100)}%</div></div>`+
+    `<div class="stat"><div class="stat-label">52W LOW</div><div class="stat-value">$${f(ATL)}</div><div class="stat-sub grn">+${f((cp/ATL-1)*100)}%</div></div>`+
+    `<div class="stat"><div class="stat-label">평균단가</div><div class="stat-value blu">${p.avg?'$'+f(p.avg):'—'}</div><div class="stat-sub t3">${p.nq}주 보유</div></div>`+
+    `<div class="stat"><div class="stat-label">평가손익</div><div class="stat-value ${pcl(p.pnl)}">${p.pnl>=0?'+':''}$${f(p.pnl)}</div><div class="stat-sub ${pcl(p.pnlK)}">₩${fK(Math.round(p.pnlK))}</div></div>`;
+  // Portfolio tab
+  document.getElementById('summaryGrid').innerHTML=[['보유수량',p.nq+'주',0],['평균단가','$'+f(p.avg),0],['총 투자금','$'+f(p.tc),0],['평가금액','$'+f(p.mv),0],['손익(USD)',(p.pnl>=0?'+':'')+'$'+f(p.pnl),p.pnl],['수익률',(p.pp>=0?'+':'')+f(p.pp)+'%',p.pnl]].map(([l,v,c])=>`<div class="grid-item"><div class="lbl">${l}</div><div class="val ${c?pcl(c):''}">${v}</div></div>`).join('');
+  document.getElementById('krwSummary').textContent=`₩${fK(Math.round(p.tcK))} 투자 → ₩${fK(Math.round(p.mv*r))} 평가`;
+  // Trade table
+  const sorted=[...trades].sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('tradeTable').innerHTML=`<thead><tr>${['','일자','구분','단가','수량','금액','현재 손익',''].map((h,i)=>`<th style="text-align:${i<=2?'left':'right'}">${h}</th>`).join('')}</tr></thead><tbody>`+
+    sorted.map((t,i)=>{const cp=currentPx(), tp=t.type==='buy'?(cp-t.price)*t.qty:0,tpp=t.type==='buy'?(cp/t.price-1)*100:0;
+    return`<tr style="background:${i%2?'#fafbfd':'#fff'}"><td style="text-align:center">${t.type==='buy'?'🔵':'🔴'}</td><td style="text-align:left;font-size:12px" class="t2">${t.date}</td><td style="text-align:left"><span class="badge" style="background:${t.type==='buy'?'#3b82f618':'#e5394b18'};color:${t.type==='buy'?'var(--blu)':'var(--red)'}">${t.type==='buy'?'매수':'매도'}</span></td><td>$${f(t.price)}</td><td>${t.qty}</td><td class="t2">$${f(t.price*t.qty)}</td><td class="fw7 ${pcl(tp)}">${t.type==='buy'?`${tp>=0?'+':''}$${f(tp)} (${tpp>=0?'+':''}${f(tpp)}%)`:'—'}</td><td style="text-align:center"><button class="del-btn" onclick="removeTrade(${t.id})">✕</button></td></tr>`}).join('')+'</tbody>';
+  // Chart tab
+  document.getElementById('instantPrice').textContent='$'+f(currentPx());
+  updateInstantCalc();
+  // Future tab
+  renderFuture();
+  // Charts
+  renderCharts();
+  updateDataStatus();
+}
+
+function renderFuture(){
+  const p=getPortfolio(),cp=currentPx(),fp=parseFloat(document.getElementById('futureSlider').value)||cp;
+  const fPnl=(fp-p.avg)*p.nq,fPp=p.avg>0?(fp/p.avg-1)*100:0,cfn=(fp/cp-1)*100;
+  document.getElementById('futureDisplay').style.color=fp>=p.avg?'var(--grn)':'var(--red)';
+  document.getElementById('futureDisplay').textContent='$'+f(fp);
+  document.getElementById('futureRef').textContent=`현재 $${f(cp)} | 평단 $${f(p.avg)}${hasLiveQuote()?' · 장중가':''}`;
+  document.getElementById('futureStats').innerHTML=
+    `<div class="stat"><div class="stat-label">목표가</div><div class="stat-value">$${f(fp)}</div><div class="stat-sub ${pcl(cfn)}">현재가 대비 ${cfn>=0?'+':''}${f(cfn)}%</div></div>`+
+    `<div class="stat"><div class="stat-label">보유현황</div><div class="stat-value">${p.nq}주</div><div class="stat-sub t3">평단 $${f(p.avg)}</div></div>`+
+    `<div class="stat"><div class="stat-label">예상 평가금</div><div class="stat-value">$${f(fp*p.nq)}</div><div class="stat-sub t3">₩${fK(Math.round(fp*p.nq*p.r))}</div></div>`+
+    `<div class="stat"><div class="stat-label">예상 손익</div><div class="stat-value ${pcl(fPnl)}">${fPnl>=0?'+':''}$${f(fPnl)}</div><div class="stat-sub ${pcl(fPnl)}">₩${fK(Math.round(fPnl*p.r))} (${fPp>=0?'+':''}${f(fPp)}%)</div></div>`;
+  // Scenario
+  const scenarios=[{n:'극단 하락',p:cp*.4},{n:'대폭 하락',p:cp*.6},{n:'소폭 하락',p:cp*.85},{n:'횡보',p:cp},{n:'소폭 상승',p:cp*1.15},{n:'반등',p:cp*1.3},{n:'평단 회복',p:p.avg},{n:'강세 전환',p:cp*1.5},{n:'ATH 근접',p:ATH*.95},{n:'ATH 돌파',p:ATH*1.1},{n:'목표가 →',p:fp}].sort((a,b)=>a.p-b.p);
+  document.getElementById('scenarioTable').innerHTML=`<thead><tr>${['시나리오','가격','현재가 대비','ATH 대비','평단 대비','손익 (USD)','손익 (KRW)'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+    scenarios.map((s,i)=>{const it=s.n==='목표가 →',pl=(s.p-p.avg)*p.nq,chg=(s.p/cp-1)*100,ac=(s.p/ATH-1)*100,pp=p.avg>0?(s.p/p.avg-1)*100:0;
+    return`<tr style="background:${it?'#e8f8ef':i%2?'#fafbfd':'#fff'};font-weight:${it?700:400}"><td style="color:${it?'var(--grn)':'var(--t1)'}">${s.n}</td><td>$${f(s.p)}</td><td class="${pcl(chg)}">${chg>=0?'+':''}${f(chg)}%</td><td class="${pcl(ac)}">${ac>=0?'+':''}${f(ac)}%</td><td class="${pcl(pp)}">${pp>=0?'+':''}${f(pp)}%</td><td class="fw7 ${pcl(pl)}">${pl>=0?'+':''}$${f(pl)}</td><td class="${pcl(pl)}">${pl>=0?'+':''}₩${fK(Math.round(pl*p.r))}</td></tr>`}).join('')+'</tbody>';
+  // Trade breakdown
+  document.getElementById('tradeBreakdownTitle').textContent=`건별 예상 손익 (목표가 $${f(fp)})`;
+  const buys=trades.filter(t=>t.type==='buy').sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('tradeBreakdown').innerHTML=`<thead><tr>${['매수일','단가','수량','투자금','평가금','손익','수익률'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+    buys.map((t,i)=>{const ev=fp*t.qty,co=t.price*t.qty,pl=ev-co,pp=(fp/t.price-1)*100;
+    return`<tr style="background:${i%2?'#fafbfd':'#fff'}"><td class="t2" style="font-size:11px">${t.date}</td><td>$${f(t.price)}</td><td>${t.qty}</td><td class="t2">$${f(co)}</td><td>$${f(ev)}</td><td class="fw7 ${pcl(pl)}">${pl>=0?'+':''}$${f(pl)}</td><td class="${pcl(pp)}">${pp>=0?'+':''}${f(pp)}%</td></tr>`}).join('')+'</tbody>';
+}
+
+
+function svgEscape(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function fmtShortDate(d){return d.slice(5).replace('-','/')}
+function getChartRange(arr,padPct=0.06){
+  const vals=arr.filter(v=>v!==null&&v!==undefined&&!Number.isNaN(v));
+  const min=Math.min(...vals),max=Math.max(...vals),span=max-min||1,pad=span*padPct;
+  return {min:min-pad,max:max+pad};
+}
+function makeLinePath(points){
+  if(!points.length)return '';
+  return points.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+}
+function makeAreaPath(points,baseY){
+  if(!points.length)return '';
+  const start=`M ${points[0][0].toFixed(2)} ${baseY.toFixed(2)} L ${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`;
+  const lines=points.map((p,i)=>(i?'L':'')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+  const end=`L ${points[points.length-1][0].toFixed(2)} ${baseY.toFixed(2)} Z`;
+  return `${start} ${lines} ${end}`;
+}
+function renderCharts(){
+  const chartWrap=document.getElementById('svgChartWrap');
+  const volWrap=document.getElementById('svgVolWrap');
+  if(!chartWrap||!volWrap)return;
+
+  const p=getPortfolio();
+  const closes=DATA.map(d=>d.close);
+  const ma20=DATA.map((_,i)=>getMA(i,20));
+  const ma50=DATA.map((_,i)=>getMA(i,50));
+  const vols=DATA.map(d=>d.vol/1e6);
+  const buyMap={}; trades.filter(t=>t.type==='buy').forEach(t=>{buyMap[t.date]=(buyMap[t.date]||0)+t.qty});
+  const labels=DATA.map(d=>d.date);
+  const chartW=Math.max(chartWrap.clientWidth||320,320), chartH=360;
+  const volW=Math.max(volWrap.clientWidth||320,320), volH=60;
+  const pad={l:42,r:10,t:14,b:26};
+  const vrange=getChartRange([...closes,...ma20,...ma50,p.avg||null].filter(v=>v!==null),0.06);
+  const xAt=i=>pad.l + i*(chartW-pad.l-pad.r)/(DATA.length-1);
+  const yAt=v=>pad.t + (vrange.max-v)*(chartH-pad.t-pad.b)/(vrange.max-vrange.min);
+  const closePts=DATA.map((d,i)=>[xAt(i),yAt(d.close)]);
+  const ma20Pts=DATA.map((d,i)=>ma20[i]==null?null:[xAt(i),yAt(ma20[i])]).filter(Boolean);
+  const ma50Pts=DATA.map((d,i)=>ma50[i]==null?null:[xAt(i),yAt(ma50[i])]).filter(Boolean);
+  const baseY=chartH-pad.b;
+  const tickIdx=[0,Math.floor((DATA.length-1)*0.2),Math.floor((DATA.length-1)*0.4),Math.floor((DATA.length-1)*0.6),Math.floor((DATA.length-1)*0.8),DATA.length-1];
+  const yTicks=[0,0.25,0.5,0.75,1].map(t=>vrange.min+(vrange.max-vrange.min)*t);
+  const buyDots=DATA.map((d,i)=>buyMap[d.date]?`<circle cx="${xAt(i).toFixed(2)}" cy="${yAt(d.close).toFixed(2)}" r="5.5" fill="#3b82f6" stroke="#fff" stroke-width="2"></circle><text x="${xAt(i).toFixed(2)}" y="${(yAt(d.close)-10).toFixed(2)}" font-size="10" fill="#3b82f6" text-anchor="middle">${buyMap[d.date]}주</text>`:'').join('');
+  const avgLine=p.avg>0?`<line x1="${pad.l}" y1="${yAt(p.avg)}" x2="${chartW-pad.r}" y2="${yAt(p.avg)}" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="6 4"></line><text x="${pad.l+4}" y="${yAt(p.avg)-6}" font-size="10" fill="#8b5cf6" font-weight="700">평단 $${f(p.avg)}</text>`:'';
+  const pendingLine=pendingBuy?`<line x1="${xAt(labels.indexOf(pendingBuy.date))}" y1="${pad.t}" x2="${xAt(labels.indexOf(pendingBuy.date))}" y2="${baseY}" stroke="#3b82f6" stroke-width="1" stroke-dasharray="3 3"></line>`:'';
+
+  chartWrap.innerHTML = `
+    <svg viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="none" aria-label="TQQQ chart">
+      <rect x="0" y="0" width="${chartW}" height="${chartH}" fill="transparent"></rect>
+      ${yTicks.map(v=>`<g><line x1="${pad.l}" y1="${yAt(v).toFixed(2)}" x2="${chartW-pad.r}" y2="${yAt(v).toFixed(2)}" stroke="#eef2f7" stroke-width="1"></line><text x="${pad.l-6}" y="${(yAt(v)+3).toFixed(2)}" text-anchor="end" font-size="10" fill="#8896a8">$${f(v)}</text></g>`).join('')}
+      ${tickIdx.map(i=>`<g><line x1="${xAt(i).toFixed(2)}" y1="${pad.t}" x2="${xAt(i).toFixed(2)}" y2="${baseY}" stroke="#f5f7fa" stroke-width="1"></line><text x="${xAt(i).toFixed(2)}" y="${chartH-8}" text-anchor="middle" font-size="10" fill="#8896a8">${fmtShortDate(DATA[i].date)}</text></g>`).join('')}
+      ${avgLine}
+      ${pendingLine}
+      <path d="${makeAreaPath(closePts,baseY)}" fill="rgba(14,168,96,0.08)"></path>
+      <path d="${makeLinePath(closePts)}" fill="none" stroke="#0ea860" stroke-width="2"></path>
+      <path d="${makeLinePath(ma20Pts)}" fill="none" stroke="#3b82f6" stroke-width="1.1" stroke-dasharray="4 3"></path>
+      <path d="${makeLinePath(ma50Pts)}" fill="none" stroke="#e89c1b" stroke-width="1.1" stroke-dasharray="4 3"></path>
+      ${buyDots}
+    </svg>`;
+  chartWrap.onclick = function(e){
+    if(!chartBuyMode)return;
+    const rect=chartWrap.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width*chartW;
+    let idx=Math.round((x-pad.l)*(DATA.length-1)/(chartW-pad.l-pad.r));
+    idx=Math.max(0,Math.min(DATA.length-1,idx));
+    pendingBuy={date:DATA[idx].date,price:DATA[idx].close};
+    document.getElementById('confirmBar').style.display='flex';
+    document.getElementById('confirmText').innerHTML=`${pendingBuy.date} · $${f(pendingBuy.price)} × ${document.getElementById('chartBuyQty').value}주 = <strong>$${f(pendingBuy.price*parseInt(document.getElementById('chartBuyQty').value||0))}</strong>`;
+    renderCharts();
+  };
+
+  const vpad={l:42,r:10,t:6,b:12};
+  const vmax=Math.max(...vols)*1.05;
+  const barW=Math.max((volW-vpad.l-vpad.r)/DATA.length*0.8,1);
+  volWrap.innerHTML = `
+    <svg viewBox="0 0 ${volW} ${volH}" preserveAspectRatio="none" aria-label="TQQQ volume chart">
+      ${vols.map((v,i)=>{
+        const x=vpad.l + i*(volW-vpad.l-vpad.r)/DATA.length;
+        const h=(v/vmax)*(volH-vpad.t-vpad.b);
+        const y=volH-vpad.b-h;
+        return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${h.toFixed(2)}" rx="1" fill="#d1dce8"></rect>`;
+      }).join('')}
+      <text x="${vpad.l-6}" y="${12}" text-anchor="end" font-size="9" fill="#8896a8">${Math.round(vmax)}M</text>
+    </svg>`;
+
+  document.getElementById('chartRangeInfo').textContent=`구간: ${DATA[0].date} ~ ${DATA[DATA.length-1].date}`;
+  document.getElementById('chartTapInfo').textContent=chartBuyMode?'차트 터치 시 해당일 종가로 매수 추가':'차트 클릭 매수 OFF';
+}
+
+
+// ACTIONS
+function setAddType(t){
+  addType=t;
+  document.getElementById('btnBuy').className=t==='buy'?'btn btn-blue':'btn';
+  document.getElementById('btnBuy').style.cssText=t==='buy'?'flex:1;padding:8px':'flex:1;padding:8px;background:var(--card2);color:var(--t3);border:2px solid var(--inbdr)';
+  document.getElementById('btnSell').className=t==='sell'?'btn btn-red':'btn';
+  document.getElementById('btnSell').style.cssText=t==='sell'?'flex:1;padding:8px':'flex:1;padding:8px;background:var(--card2);color:var(--t3);border:2px solid var(--inbdr)';
+  document.getElementById('addBtn').textContent=t==='buy'?'+ 매수 추가':'+ 매도 추가';
+  document.getElementById('addBtn').className=t==='buy'?'btn btn-blue':'btn btn-red';
+}
+function resetDefaultTrade(){
+  trades=[{id:1,date:'2025-10-01',price:33.4,qty:2970,type:'buy'}];
+  nextId=2;
+  saveUserState();
+  render();
+}
+
+function addTrade(){
+  const d=document.getElementById('addDate').value,pr=document.getElementById('addPrice').value,q=document.getElementById('addQty').value;
+  if(!d||!pr||!q)return;
+  trades.push({id:nextId++,date:d,price:parseFloat(pr),qty:parseInt(q),type:addType});
+  document.getElementById('addDate').value='';document.getElementById('addPrice').value='';document.getElementById('addQty').value='';
+  saveUserState();
+  render();
+}
+function addTradeDirectly(date,price,qty,type){trades.push({id:nextId++,date,price,qty,type});saveUserState();render()}
+function removeTrade(id){trades=trades.filter(t=>t.id!==id);saveUserState();render()}
+function toggleChartBuy(){
+  chartBuyMode=!chartBuyMode;pendingBuy=null;document.getElementById('confirmBar').style.display='none';
+  const btn=document.getElementById('chartBuyToggle');
+  btn.style.background=chartBuyMode?'var(--blu)':'var(--card2)';btn.style.color=chartBuyMode?'#fff':'var(--t2)';
+  btn.style.boxShadow=chartBuyMode?'0 2px 12px rgba(59,130,246,.3)':'none';
+  btn.textContent=chartBuyMode?'🎯 클릭 매수 ON':'차트 클릭 매수';
+  document.getElementById('chartBuyControls').className=chartBuyMode?'flex-center':'hidden';
+  document.getElementById('svgChartWrap').style.cursor=chartBuyMode?'crosshair':'default';
+}
+function confirmChartBuy(){if(!pendingBuy)return;addTradeDirectly(pendingBuy.date,pendingBuy.price,parseInt(document.getElementById('chartBuyQty').value)||50,'buy');pendingBuy=null;document.getElementById('confirmBar').style.display='none'}
+function cancelChartBuy(){pendingBuy=null;document.getElementById('confirmBar').style.display='none'}
+function instantBuy(){const q=parseInt(document.getElementById('instantQty').value)||50;addTradeDirectly(currentTradeDate() || DATA[DATA.length-1].date,currentPx(),q,'buy')}
+function updateInstantCalc(){const q=parseInt(document.getElementById('instantQty')?.value||document.getElementById('chartBuyQty')?.value||50);const cp=currentPx();document.getElementById('instantCalc').textContent=`= $${f(cp*q)} (₩${fK(Math.round(cp*q*getRate()))})`}
+function refreshQuickButtons(){
+  const quickBtns=[{l:'현재가',expr:'currentPx()'},{l:'평단가',expr:'getPortfolio().avg'},{l:'ATH',expr:'ATH'},{l:'$30',expr:'30'},{l:'$50',expr:'50'},{l:'$70',expr:'70'}];
+  document.getElementById('quickBtns').innerHTML=quickBtns.map(({l,expr})=>`<button class="quick-btn" data-expr="${svgEscape(expr)}" onclick="document.getElementById('futureSlider').value=(${expr});renderFuture()">${l}</button>`).join('');
+}
+
+// TABS
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',function(){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));this.classList.add('active');
+  ['portfolio','chart','future'].forEach(id=>document.getElementById('tab-'+id).classList.add('hidden'));
+  document.getElementById('tab-'+this.dataset.tab).classList.remove('hidden');
+  if(this.dataset.tab==='chart')setTimeout(renderCharts,50);
+}));
+
+// EVENTS
+document.getElementById('addDate').addEventListener('change',function(){const m=DATA.find(d=>d.date===this.value);if(m)document.getElementById('addPrice').value=m.close});
+document.getElementById('exchRate').addEventListener('input',()=>{saveUserState();render();});
+document.getElementById('futureSlider').addEventListener('input',renderFuture);
+document.getElementById('instantQty').addEventListener('input',updateInstantCalc);
+
+// Quick buttons
+refreshQuickButtons();
+
+window.addEventListener('resize',()=>renderCharts());
+
+// INIT
+setupPwa();
+loadUserState();
+setMarketData(FALLBACK_RAW, '내장 데이터', '초기 표시 데이터');
+document.getElementById('futureSlider').value=currentPx();
+render();
+updateDataStatus('초기 로드 완료');
+setQuoteRefresh(true);
+setDailyRefresh(true);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    refreshQuoteOnly(false);
+    setQuoteRefresh(true);
+    setDailyRefresh(true);
+  }
+});
+window.addEventListener('online',()=>refreshMarketData(false));
+refreshMarketData(false);
+</script>
+</body>
+</html>

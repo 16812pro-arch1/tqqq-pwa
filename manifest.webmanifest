@@ -1,0 +1,29 @@
+{
+  "name": "TQQQ 매매 시뮬레이터",
+  "short_name": "TQQQ Sim",
+  "description": "차트는 최근 1년 일봉, 상단 평가와 손익은 장중가 우선 반영하는 설치형 PWA",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#0ea860",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
